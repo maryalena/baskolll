@@ -1,0 +1,873 @@
+``html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه جامع مدیریت باسکول و حسابداری ضایعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #0a0c0e; --bg-2: #111518; --card: #161a1e; --card-2: #1d2227;
+    --border: #2a2f36; --border-soft: #1f242a; --fg: #f5f5f0; --muted: #8b929b; --muted-2: #6b7280;
+    --accent: #f59e0b; --accent-2: #fb923c; --accent-soft: rgba(245, 158, 11, 0.12);
+    --success: #10b981; --success-soft: rgba(16, 185, 129, 0.12);
+    --danger: #ef4444; --danger-soft: rgba(239, 68, 68, 0.12);
+    --warning: #eab308; --warning-soft: rgba(234, 179, 8, 0.12);
+    --info: #06b6d4; --info-soft: rgba(6, 182, 212, 0.12);
+  }
+  * { font-family: 'Vazirmatn', sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg); color: var(--fg); min-height: 100vh;
+    background-image: radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.06) 0%, transparent 35%), radial-gradient(circle at 88% 82%, rgba(251, 146, 60, 0.05) 0%, transparent 35%);
+    background-attachment: fixed;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: var(--bg-2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; transition: border-color 0.3s ease, transform 0.3s ease; }
+  .card-hover:hover { border-color: rgba(245, 158, 11, 0.4); transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0a0c0e; font-weight: 700; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.25); border: none; cursor: pointer; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(245, 158, 11, 0.4); }
+  .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--fg); transition: all 0.25s ease; cursor: pointer; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn-danger-ghost { background: transparent; border: 1px solid var(--border); color: var(--danger); transition: all 0.25s ease; cursor: pointer; }
+  .btn-danger-ghost:hover { background: var(--danger-soft); border-color: var(--danger); }
+  .input-field { background: var(--bg-2); border: 1px solid var(--border); color: var(--fg); border-radius: 10px; padding: 0.7rem 1rem; transition: all 0.2s ease; width: 100%; font-family: 'Vazirmatn', sans-serif; }
+  .input-field::placeholder { color: var(--muted-2); }
+  .input-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); background: var(--bg); }
+  .input-label { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.4rem; font-weight: 500; }
+  .nav-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 1rem; border-radius: 10px; color: var(--muted); transition: all 0.2s ease; cursor: pointer; position: relative; font-weight: 500; font-size: 0.92rem; }
+  .nav-item:hover { color: var(--fg); background: rgba(255, 255, 255, 0.03); }
+  .nav-item.active { color: var(--accent); background: var(--accent-soft); }
+  .nav-item.active::before { content: ''; position: absolute; right: -16px; top: 50%; transform: translateY(-50%); width: 4px; height: 60%; background: var(--accent); border-radius: 4px; }
+  .nav-section-title { color: var(--muted-2); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.5rem 1rem 0.4rem; margin-top: 1rem; }
+  @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(30px, -30px) scale(1.1); } 66% { transform: translate(-20px, 20px) scale(0.95); } }
+  .floating-shape { position: absolute; border-radius: 50%; filter: blur(80px); animation: float 18s ease-in-out infinite; pointer-events: none; }
+  @keyframes scale-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  .scale-sway { animation: scale-sway 4s ease-in-out infinite; transform-origin: top center; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; position: relative; overflow: hidden; transition: all 0.3s ease; }
+  .stat-card::after { content: ''; position: absolute; top: -40%; left: -40%; width: 180%; height: 180%; background: radial-gradient(circle, var(--glow, var(--accent)) 0%, transparent 50%); opacity: 0.08; pointer-events: none; }
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--glow, var(--accent)); }
+  .view { display: none; animation: fadeIn 0.4s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .table-row { transition: background 0.2s ease; } .table-row:hover { background: rgba(245, 158, 11, 0.04); }
+  .badge { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .badge-success { background: var(--success-soft); color: var(--success); } .badge-warning { background: var(--warning-soft); color: var(--warning); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); } .badge-info { background: var(--info-soft); color: var(--info); } .badge-neutral { background: rgba(139, 146, 155, 0.12); color: var(--muted); }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+  .gradient-text { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .glass { background: rgba(22, 26, 30, 0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  @media (max-width: 1024px) {
+    .sidebar { transform: translateX(100%); position: fixed; z-index: 50; transition: transform 0.3s ease; }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 40; backdrop-filter: blur(4px); }
+    .sidebar-overlay.open { display: block; }
+  }
+  .tab-btn { padding: 0.6rem 1.2rem; border-radius: 10px; color: var(--muted); font-weight: 500; transition: all 0.2s ease; cursor: pointer; border: 1px solid transparent; background: transparent; }
+  .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(245, 158, 11, 0.3); }
+  .tab-btn:not(.active):hover { color: var(--fg); background: rgba(255, 255, 255, 0.03); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-backdrop.open { display: flex; }
+  .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1.4rem; color: var(--fg); z-index: 200; opacity: 0; transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); display: flex; align-items: center; gap: 0.6rem; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--success); } .toast.error { border-color: var(--danger); }
+  .num { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+  .check-toggle { position: relative; width: 44px; height: 24px; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.2s ease; flex-shrink: 0; }
+  .check-toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; background: var(--fg); border-radius: 50%; transition: all 0.2s ease; }
+  .check-toggle.on { background: var(--accent); } .check-toggle.on::after { right: 22px; background: #0a0c0e; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .slide-up { animation: slideUp 0.5s ease both; }
+  .progress-bar { height: 6px; background: var(--bg-2); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width 1s ease; }
+  .industrial-pattern { background-image: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(245, 158, 11, 0.03) 20px, rgba(245, 158, 11, 0.03) 40px); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN VIEW ===================== -->
+<div id="login-view" class="view active min-h-screen flex">
+  <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden industrial-pattern" style="background: linear-gradient(135deg, #0a0c0e 0%, #1a1410 100%);">
+    <div class="floating-shape" style="width: 400px; height: 400px; background: var(--accent); top: 10%; right: -10%; opacity: 0.4;"></div>
+    <div class="floating-shape" style="width: 300px; height: 300px; background: var(--accent-2); bottom: 10%; left: -5%; opacity: 0.3; animation-delay: -6s;"></div>
+    <div class="floating-shape" style="width: 200px; height: 200px; background: #eab308; top: 50%; left: 30%; opacity: 0.2; animation-delay: -12s;"></div>
+    <div class="relative z-10 flex flex-col justify-between p-12 w-full">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));">
+          <i class="fa-solid fa-weight-hanging text-xl" style="color: #0a0c0e;"></i>
+        </div>
+        <div>
+          <div class="font-black text-lg">باسکول‌سان</div>
+          <div class="text-xs" style="color: var(--muted);">سامانه جامع مدیریت ضایعات</div>
+        </div>
+      </div>
+      <div class="space-y-8">
+        <div>
+          <div class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold mb-4" style="background: var(--accent-soft); color: var(--accent);">
+            <span class="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-current ml-1"></span> سامانه فعال و آنلاین
+          </div>
+          <h1 class="text-5xl font-black leading-tight mb-4">مدیریت هوشمند<br><span class="gradient-text">باسکول و حسابداری</span><br>ضایعات صنعتی</h1>
+          <p class="text-lg leading-relaxed" style="color: var(--muted); max-width: 480px;">ثبت دقیق وزن‌کشی، مدیریت مشتریان، حسابداری مالی کامل و گزارش‌های تحلیلی پیشرفته در یک پلتفرم یکپارچه</p>
+        </div>
+        <div class="grid grid-cols-3 gap-4 max-w-md">
+          <div class="card p-4"><i class="fa-solid fa-bolt text-2xl mb-2" style="color: var(--accent);"></i><div class="text-sm font-bold">ثبت سریع</div><div class="text-xs" style="color: var(--muted);">وزن‌کشی لحظه‌ای</div></div>
+          <div class="card p-4"><i class="fa-solid fa-chart-line text-2xl mb-2" style="color: var(--accent);"></i><div class="text-sm font-bold">گزارش‌گیری</div><div class="text-xs" style="color: var(--muted);">تحلیل کامل</div></div>
+          <div class="card p-4"><i class="fa-solid fa-shield-halved text-2xl mb-2" style="color: var(--accent);"></i><div class="text-sm font-bold">امنیت بالا</div><div class="text-xs" style="color: var(--muted);">سطح دسترسی</div></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs" style="color: var(--muted-2);"><span>© ۱۴۰۳ باسکول‌سان — تمامی حقوق محفوظ است</span><span>نسخه ۲.۴.۱</span></div>
+    </div>
+  </div>
+  <div class="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-12 relative">
+    <div class="w-full max-w-md slide-up">
+      <div class="lg:hidden flex items-center gap-3 mb-10 justify-center">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));"><i class="fa-solid fa-weight-hanging text-xl" style="color: #0a0c0e;"></i></div>
+        <div class="font-black text-xl">باسکول‌سان</div>
+      </div>
+      <div class="mb-8">
+        <h2 class="text-3xl font-black mb-2">ورود به سامانه</h2>
+        <p style="color: var(--muted);">برای دسترسی به پنل کاربری، اطلاعات خود را وارد کنید</p>
+      </div>
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label class="input-label">نام کاربری</label>
+          <div class="relative"><i class="fa-solid fa-user absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--muted-2);"></i><input type="text" class="input-field pr-10" placeholder="نام کاربری خود را وارد کنید" value="admin"></div>
+        </div>
+        <div>
+          <label class="input-label">رمز عبور</label>
+          <div class="relative"><i class="fa-solid fa-lock absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--muted-2);"></i><input type="password" class="input-field pr-10" placeholder="••••••••" value="123456"><button type="button" onclick="togglePassword(this)" class="absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--muted-2);"><i class="fa-solid fa-eye"></i></button></div>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-amber-500" checked><span style="color: var(--muted);">مرا به خاطر بسپار</span></label>
+          <a href="#" style="color: var(--accent);">فراموشی رمز عبور؟</a>
+        </div>
+        <div>
+          <label class="input-label">نوع ورود</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer"><input type="radio" name="role" value="admin" class="hidden peer" checked><div class="card p-3 text-center peer-checked:border-amber-500 peer-checked:text-amber-500 transition-all"><i class="fa-solid fa-user-shield text-xl mb-1"></i><div class="text-sm font-semibold">پنل مدیریت</div></div></label>
+            <label class="cursor-pointer"><input type="radio" name="role" value="employee" class="hidden peer"><div class="card p-3 text-center peer-checked:border-amber-500 peer-checked:text-amber-500 transition-all"><i class="fa-solid fa-user-gear text-xl mb-1"></i><div class="text-sm font-semibold">پنل کارمندان</div></div></label>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 rounded-xl text-base"><i class="fa-solid fa-arrow-left-to-bracket ml-2"></i> ورود به سامانه</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="app-view" class="view min-h-screen">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar fixed top-0 right-0 h-full w-72 z-50 flex flex-col glass border-l" style="border-color: var(--border);" id="sidebar">
+    <div class="p-5 border-b" style="border-color: var(--border);">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center scale-sway" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));"><i class="fa-solid fa-weight-hanging text-lg" style="color: #0a0c0e;"></i></div>
+        <div><div class="font-black text-lg">باسکول‌سان</div><div class="text-xs flex items-center gap-1" style="color: var(--muted);"><span class="pulse-dot w-1.5 h-1.5 rounded-full" style="background: var(--success);"></span> متصل</div></div>
+      </div>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-3 px-4" id="nav-menu"></nav>
+    <div class="p-4 border-t" style="border-color: var(--border);">
+      <div class="card p-3 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold" style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0a0c0e;" id="user-avatar">ر.م</div>
+        <div class="flex-1 min-w-0"><div class="text-sm font-bold truncate" id="current-user-name">رضا محمدی</div><div class="text-xs" style="color: var(--muted);" id="current-user-role">مدیر سیستم</div></div>
+        <button onclick="logout()" class="text-sm p-2 rounded-lg hover:bg-red-500/10 hover:text-red-400 transition" title="خروج"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+  </aside>
+  
+  <div class="lg:mr-72 min-h-screen flex flex-col">
+    <header class="glass border-b sticky top-0 z-30" style="border-color: var(--border);">
+      <div class="flex items-center justify-between px-4 lg:px-6 h-16">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg" style="color: var(--muted);"><i class="fa-solid fa-bars text-lg"></i></button>
+          <div><h1 class="font-bold text-lg" id="page-title">داشبورد</h1><div class="text-xs hidden sm:block" style="color: var(--muted);" id="breadcrumb">خانه / داشبورد</div></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="relative p-2.5 rounded-lg" style="background: var(--card-2); border: 1px solid var(--border);"><i class="fa-solid fa-bell" style="color: var(--muted);"></i><span class="absolute -top-1 -left-1 w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold" style="background: var(--danger); color: white;">۳</span></button>
+          <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg" style="background: var(--card-2); border: 1px solid var(--border);"><span class="pulse-dot w-2 h-2 rounded-full" style="background: var(--success);"></span><span class="text-xs font-semibold">۱۴۰۳/۰۸/۱۵</span></div>
+        </div>
+      </div>
+    </header>
+    
+    <main class="flex-1 p-4 lg:p-6">
+      
+      <!-- ============ ADMIN DASHBOARD ============ -->
+      <section id="view-admin-dashboard" class="view active">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+          <div class="stat-card" style="--glow: var(--accent);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft);"><i class="fa-solid fa-weight-scale" style="color: var(--accent);"></i></div><span class="badge badge-success"><i class="fa-solid fa-arrow-up text-[10px]"></i> ۱۲٪</span></div><div class="text-3xl font-black num">۴۷</div><div class="text-sm mt-1" style="color: var(--muted);">وزن‌کشی امروز</div></div>
+          <div class="stat-card" style="--glow: var(--success);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--success-soft);"><i class="fa-solid fa-arrow-trend-up" style="color: var(--success);"></i></div><span class="badge badge-success"><i class="fa-solid fa-arrow-up text-[10px]"></i> ۸٪</span></div><div class="text-3xl font-black num">۸۲٫۴ <span class="text-base font-normal" style="color: var(--muted);">م ت</span></div><div class="text-sm mt-1" style="color: var(--muted);">مجموع خرید روز</div></div>
+          <div class="stat-card" style="--glow: var(--info);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--info-soft);"><i class="fa-solid fa-users" style="color: var(--info);"></i></div><span class="badge badge-info">فعال</span></div><div class="text-3xl font-black num">۱۲۸</div><div class="text-sm mt-1" style="color: var(--muted);">مشتریان فعال</div></div>
+          <div class="stat-card" style="--glow: var(--danger);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--danger-soft);"><i class="fa-solid fa-circle-exclamation" style="color: var(--danger);"></i></div><span class="badge badge-danger">نیاز به پیگیری</span></div><div class="text-3xl font-black num">۳۴٫۷ <span class="text-base font-normal" style="color: var(--muted);">م ت</span></div><div class="text-sm mt-1" style="color: var(--muted);">مجموع بدهی‌ها</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="card p-5 lg:col-span-2"><div class="flex items-center justify-between mb-5"><div><h3 class="font-bold text-lg">عملکرد روزانه</h3><p class="text-sm" style="color: var(--muted);">وزن‌کشی و خرید در ۷ روز گذشته</p></div><div class="flex gap-1"><button class="tab-btn active text-sm">هفته</button><button class="tab-btn text-sm">ماه</button><button class="tab-btn text-sm">سال</button></div></div><div class="h-72"><canvas id="chart-daily-performance"></canvas></div></div>
+          <div class="card p-5"><div class="flex items-center justify-between mb-5"><div><h3 class="font-bold text-lg">ترکیب ضایعات</h3><p class="text-sm" style="color: var(--muted);">به تفکیک نوع</p></div></div><div class="h-72"><canvas id="chart-scrap-mix"></canvas></div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card p-5 lg:col-span-2"><div class="flex items-center justify-between mb-5"><div><h3 class="font-bold text-lg">عملکرد ماهانه</h3><p class="text-sm" style="color: var(--muted);">مقایسه خرید و فروش</p></div><button class="btn-ghost text-sm px-3 py-1.5 rounded-lg"><i class="fa-solid fa-download ml-1"></i> خروجی</button></div><div class="h-72"><canvas id="chart-monthly-performance"></canvas></div></div>
+          <div class="card p-5"><div class="flex items-center justify-between mb-4"><h3 class="font-bold text-lg">فعالیت‌های اخیر</h3><button class="text-xs" style="color: var(--accent);">مشاهده همه</button></div><div class="space-y-3 max-h-72 overflow-y-auto pl-1">
+            <div class="flex gap-3 pb-3 border-b" style="border-color: var(--border-soft);"><div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--success-soft);"><i class="fa-solid fa-check text-xs" style="color: var(--success);"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-semibold">وزن‌کشی جدید ثبت شد</div><div class="text-xs" style="color: var(--muted);">پلاک ۱۲۳۴۵۶ - علی رضایی</div><div class="text-xs mt-1" style="color: var(--muted-2);">۲ دقیقه پیش</div></div></div>
+            <div class="flex gap-3 pb-3 border-b" style="border-color: var(--border-soft);"><div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--accent-soft);"><i class="fa-solid fa-money-bill text-xs" style="color: var(--accent);"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-semibold">دریافت وجه ثبت شد</div><div class="text-xs" style="color: var(--muted);">شرکت فولاد - ۱۲ میلیون ت</div><div class="text-xs mt-1" style="color: var(--muted-2);">۱۵ دقیقه پیش</div></div></div>
+            <div class="flex gap-3 pb-3 border-b" style="border-color: var(--border-soft);"><div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--warning-soft);"><i class="fa-solid fa-triangle-exclamation text-xs" style="color: var(--warning);"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-semibold">مشتری جدید ثبت شد</div><div class="text-xs" style="color: var(--muted);">حسین کریمی - ۰۹۱۲***۸۹۱۰</div><div class="text-xs mt-1" style="color: var(--muted-2);">۱ ساعت پیش</div></div></div>
+            <div class="flex gap-3"><div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--danger-soft);"><i class="fa-solid fa-pen text-xs" style="color: var(--danger);"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-semibold">رکورد ویرایش شد</div><div class="text-xs" style="color: var(--muted);">سند #۲۴۵۱ - اصلاح وزن</div><div class="text-xs mt-1" style="color: var(--muted-2);">۵ ساعت پیش</div></div></div>
+          </div></div>
+        </div>
+      </section>
+      
+      <!-- ============ EMPLOYEE DASHBOARD ============ -->
+      <section id="view-employee-dashboard" class="view">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+          <div class="stat-card" style="--glow: var(--accent);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft);"><i class="fa-solid fa-weight-scale" style="color: var(--accent);"></i></div></div><div class="text-3xl font-black num">۲۳</div><div class="text-sm mt-1" style="color: var(--muted);">وزن‌کشی امروز شما</div></div>
+          <div class="stat-card" style="--glow: var(--success);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--success-soft);"><i class="fa-solid fa-check-double" style="color: var(--success);"></i></div></div><div class="text-3xl font-black num">۱۹</div><div class="text-sm mt-1" style="color: var(--muted);">تکمیل شده</div></div>
+          <div class="stat-card" style="--glow: var(--warning);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--warning-soft);"><i class="fa-solid fa-clock" style="color: var(--warning);"></i></div></div><div class="text-3xl font-black num">۴</div><div class="text-sm mt-1" style="color: var(--muted);">در انتظار خروج</div></div>
+          <div class="stat-card" style="--glow: var(--info);"><div class="flex items-start justify-between mb-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--info-soft);"><i class="fa-solid fa-coins" style="color: var(--info);"></i></div></div><div class="text-3xl font-black num">۴۲٫۸ <span class="text-base" style="color: var(--muted);">م ت</span></div><div class="text-sm mt-1" style="color: var(--muted);">مبلغ کل امروز</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="card p-6 lg:col-span-2 industrial-pattern" style="background: linear-gradient(135deg, var(--card) 0%, rgba(245, 158, 11, 0.05) 100%);">
+            <div class="flex items-center gap-4 mb-5"><div class="w-14 h-14 rounded-2xl flex items-center justify-center scale-sway" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));"><i class="fa-solid fa-weight-hanging text-2xl" style="color: #0a0c0e;"></i></div><div><h3 class="font-black text-xl">ثبت وزن‌کشی جدید</h3><p class="text-sm" style="color: var(--muted);">برای ثبت رکورد جدید کلیک کنید</p></div></div>
+            <div class="grid grid-cols-2 gap-3"><button onclick="navigate('weighing-form')" class="btn-primary py-3 rounded-xl"><i class="fa-solid fa-plus ml-2"></i> شروع وزن‌کشی</button><button onclick="navigate('records')" class="btn-ghost py-3 rounded-xl"><i class="fa-solid fa-list ml-2"></i> مشاهده رکوردها</button></div>
+          </div>
+          <div class="card p-5"><h3 class="font-bold mb-4">آمار هفتگی شما</h3><div class="h-48"><canvas id="chart-employee-weekly"></canvas></div></div>
+        </div>
+        <div class="card p-5"><div class="flex items-center justify-between mb-4"><h3 class="font-bold text-lg">آخرین وزن‌کشی‌ها</h3><button onclick="navigate('records')" class="text-sm" style="color: var(--accent);">مشاهده همه</button></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted);"><th class="font-medium py-3 px-2">سند</th><th class="font-medium py-3 px-2">مشتری</th><th class="font-medium py-3 px-2">نوع ضایعات</th><th class="font-medium py-3 px-2">پلاک</th><th class="font-medium py-3 px-2">وزن خالص</th><th class="font-medium py-3 px-2">مبلغ</th><th class="font-medium py-3 px-2">وضعیت</th></tr></thead><tbody id="employee-recent-table"></tbody></table></div></div>
+      </section>
+      
+      <!-- ============ WEIGHING FORM ============ -->
+      <section id="view-weighing-form" class="view">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="card p-5"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-user" style="color: var(--accent);"></i> اطلاعات مشتری</h3><button onclick="openModal('modal-new-customer')" class="text-sm flex items-center gap-1" style="color: var(--accent);"><i class="fa-solid fa-plus"></i> مشتری جدید</button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">انتخاب مشتری</label><select class="input-field"><option>انتخاب کنید...</option><option>۱۲۳۴ - علی رضایی</option><option>۱۲۳۵ - شرکت فولاد البرز</option><option>۱۲۳۶ - حسین کریمی</option></select></div><div><label class="input-label">کد مشتری</label><input type="text" class="input-field" placeholder="خودکار پر می‌شود" readonly value="۱۲۳۴"></div><div><label class="input-label">شماره تماس</label><input type="tel" class="input-field" placeholder="۰۹۱۲۳۴۵۶۷۸۹" value="۰۹۱۲۳۴۵۶۷۸۹"></div><div><label class="input-label">پلاک خودرو</label><input type="text" class="input-field" placeholder="مثال: ۱۲۳۴۵۶ - ۲۲" value="۱۲۳۴۵۶ - ۲۲"></div></div></div>
+            <div class="card p-5"><h3 class="font-bold text-lg mb-5 flex items-center gap-2"><i class="fa-solid fa-recycle" style="color: var(--accent);"></i> نوع و مشخصات ضایعات</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">دسته‌بندی</label><select class="input-field"><option>فلزات آهنی</option><option>فلزات غیرآهنی</option><option>کاغذ و مقوا</option><option>پلاستیک</option></select></div><div><label class="input-label">نوع ضایعات</label><select class="input-field"><option>اسقلاب</option><option>میلگرد</option><option>ورق</option><option>چدن</option></select></div><div><label class="input-label">قیمت هر کیلو (تومان)</label><input type="number" class="input-field num" id="price-per-kg" value="18500" oninput="calculateTotals()"></div><div><label class="input-label">تاریخ و ساعت</label><input type="text" class="input-field" value="۱۴۰۳/۰۸/۱۵ - ۱۴:۳۲" readonly></div></div></div>
+            <div class="card p-5"><h3 class="font-bold text-lg mb-5 flex items-center gap-2"><i class="fa-solid fa-weight-scale" style="color: var(--accent);"></i> اطلاعات وزن‌کشی</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"><div><label class="input-label">وزن ورودی (کیلوگرم)</label><input type="number" class="input-field num" id="entry-weight" value="12500" oninput="calculateTotals()"></div><div><label class="input-label">وزن خروجی (کیلوگرم)</label><input type="number" class="input-field num" id="exit-weight" value="8200" oninput="calculateTotals()"></div><div><label class="input-label">وزن خالص (کیلوگرم)</label><input type="number" class="input-field num" id="net-weight" style="color: var(--accent); font-weight: 700;" readonly></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">شرح / توضیحات</label><textarea class="input-field" rows="2" placeholder="توضیحات اختیاری..."></textarea></div><div class="flex items-end"><div class="w-full p-4 rounded-xl" style="background: var(--accent-soft); border: 1px solid rgba(245, 158, 11, 0.3);"><div class="text-sm mb-1" style="color: var(--muted);">مبلغ کل محاسبه‌شده</div><div class="text-2xl font-black num" id="total-amount" style="color: var(--accent);">۰ تومان</div></div></div></div></div>
+            <div class="flex gap-3"><button onclick="showToast('وزن‌کشی با موفقیت ثبت شد', 'success')" class="btn-primary px-6 py-3 rounded-xl flex-1"><i class="fa-solid fa-save ml-2"></i> ثبت وزن‌کشی</button><button onclick="navigate('employee-dashboard')" class="btn-ghost px-6 py-3 rounded-xl">انصراف</button></div>
+          </div>
+          <div class="space-y-4">
+            <div class="card p-5 industrial-pattern" style="background: linear-gradient(135deg, var(--card) 0%, rgba(245, 158, 11, 0.08) 100%);"><div class="text-center"><div class="inline-block mb-3 scale-sway"><i class="fa-solid fa-weight-hanging text-6xl" style="color: var(--accent);"></i></div><div class="text-xs mb-1" style="color: var(--muted);">وزن خالص</div><div class="text-5xl font-black num" id="display-net" style="color: var(--accent);">۰</div><div class="text-sm" style="color: var(--muted);">کیلوگرم</div></div><div class="mt-4 pt-4 border-t space-y-2" style="border-color: var(--border);"><div class="flex justify-between text-sm"><span style="color: var(--muted);">قیمت واحد:</span><span class="font-semibold num" id="display-price">۰ ت</span></div><div class="flex justify-between text-sm"><span style="color: var(--muted);">وزن ورودی:</span><span class="font-semibold num" id="display-entry">۰ کگ</span></div><div class="flex justify-between text-sm"><span style="color: var(--muted);">وزن خروجی:</span><span class="font-semibold num" id="display-exit">۰ کگ</span></div></div></div>
+            <div class="card p-5"><h4 class="font-bold mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info" style="color: var(--info);"></i> راهنمای ثبت</h4><ul class="space-y-2 text-sm" style="color: var(--muted);"><li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-xs" style="color: var(--success);"></i> وزن ورودی قبل از بارگیری ثبت شود</li><li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-xs" style="color: var(--success);"></i> وزن خروجی پس از تخلیه ثبت شود</li><li class="flex gap-2"><i class="fa-solid fa-check mt-1 text-xs" style="color: var(--success);"></i> پلاک خودرو با دقت وارد شود</li></ul></div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ============ RECORDS ============ -->
+      <section id="view-records" class="view">
+        <div class="card p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5"><div><h3 class="font-bold text-lg">سوابق وزن‌کشی</h3><p class="text-sm" style="color: var(--muted);">مشاهده و جستجوی رکوردهای ثبت‌شده</p></div><div class="flex gap-2"><button onclick="navigate('weighing-form')" class="btn-primary px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-plus ml-1"></i> وزن‌کشی جدید</button><button class="btn-ghost px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-print ml-1"></i> چاپ</button></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4"><div class="relative"><i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-sm" style="color: var(--muted);"></i><input type="text" class="input-field pr-9 text-sm" placeholder="جستجو..."></div><select class="input-field text-sm"><option>همه نوع ضایعات</option><option>اسقلاب</option><option>میلگرد</option></select><input type="text" class="input-field text-sm" placeholder="از تاریخ"><input type="text" class="input-field text-sm" placeholder="تا تاریخ"></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-3 px-2">سند</th><th class="font-medium py-3 px-2">تاریخ</th><th class="font-medium py-3 px-2">مشتری</th><th class="font-medium py-3 px-2">نوع</th><th class="font-medium py-3 px-2">پلاک</th><th class="font-medium py-3 px-2">وزن خالص</th><th class="font-medium py-3 px-2">مبلغ</th><th class="font-medium py-3 px-2">وضعیت</th><th class="font-medium py-3 px-2">عملیات</th></tr></thead><tbody id="records-table-body"></tbody></table></div>
+        </div>
+      </section>
+      
+      <!-- ============ CUSTOMER SEARCH ============ -->
+      <section id="view-customer-search" class="view">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-1"><div class="card p-5 sticky top-24"><h3 class="font-bold text-lg mb-4">جستجوی مشتری</h3><div class="space-y-3"><div class="relative"><i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--muted);"></i><input type="text" class="input-field pr-10" placeholder="نام، کد یا شماره تماس..." oninput="filterCustomers(this.value)"></div><div><label class="input-label">فیلتر بر اساس</label><select class="input-field text-sm"><option>همه</option><option>مشتریان فعال</option><option>بدهکار</option><option>بستانکار</option></select></div></div><div class="mt-4 pt-4 border-t" style="border-color: var(--border);"><div class="text-xs mb-2" style="color: var(--muted);">تعداد یافت‌شده: <span class="font-bold">۸</span></div></div></div></div>
+          <div class="lg:col-span-2 space-y-3" id="customer-list"></div>
+        </div>
+      </section>
+      
+      <!-- ============ USERS ============ -->
+      <section id="view-users" class="view">
+        <div class="card p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5"><div><h3 class="font-bold text-lg">مدیریت کاربران</h3><p class="text-sm" style="color: var(--muted);">مدیریت کاربران و سطوح دسترسی</p></div><button onclick="openModal('modal-user')" class="btn-primary px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-user-plus ml-1"></i> کاربر جدید</button></div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"><div class="card p-4 text-center"><div class="text-2xl font-black num">۱۲</div><div class="text-xs" style="color: var(--muted);">کل کاربران</div></div><div class="card p-4 text-center"><div class="text-2xl font-black num" style="color: var(--success);">۱۰</div><div class="text-xs" style="color: var(--muted);">فعال</div></div><div class="card p-4 text-center"><div class="text-2xl font-black num" style="color: var(--warning);">۲</div><div class="text-xs" style="color: var(--muted);">غیرفعال</div></div><div class="card p-4 text-center"><div class="text-2xl font-black num" style="color: var(--accent);">۳</div><div class="text-xs" style="color: var(--muted);">مدیران</div></div></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-3 px-2">کاربر</th><th class="font-medium py-3 px-2">نام کاربری</th><th class="font-medium py-3 px-2">نقش</th><th class="font-medium py-3 px-2">آخرین ورود</th><th class="font-medium py-3 px-2">وضعیت</th><th class="font-medium py-3 px-2">عملیات</th></tr></thead><tbody id="users-table-body"></tbody></table></div>
+        </div>
+      </section>
+      
+      <!-- ============ CUSTOMERS ============ -->
+      <section id="view-customers" class="view">
+        <div class="card p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5"><div><h3 class="font-bold text-lg">مدیریت مشتریان</h3><p class="text-sm" style="color: var(--muted);">ثبت، ویرایش و مشاهده سوابق مشتریان</p></div><button onclick="openModal('modal-customer')" class="btn-primary px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-user-plus ml-1"></i> مشتری جدید</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5"><div class="relative"><i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-sm" style="color: var(--muted);"></i><input type="text" class="input-field pr-9 text-sm" placeholder="جستجوی مشتری..."></div><select class="input-field text-sm"><option>همه دسته‌ها</option><option>فعال</option><option>غیرفعال</option></select><select class="input-field text-sm"><option>همه وضعیت‌ها</option><option>بدهکار</option><option>بستانکار</option></select></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-3 px-2">کد</th><th class="font-medium py-3 px-2">نام / شرکت</th><th class="font-medium py-3 px-2">تماس</th><th class="font-medium py-3 px-2">تعداد وزن‌کشی</th><th class="font-medium py-3 px-2">مانده حساب</th><th class="font-medium py-3 px-2">وضعیت</th><th class="font-medium py-3 px-2">عملیات</th></tr></thead><tbody id="customers-table-body"></tbody></table></div>
+        </div>
+      </section>
+      
+      <!-- ============ SCRAP TYPES ============ -->
+      <section id="view-scrap-types" class="view">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4"><div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft);"><i class="fa-solid fa-cubes" style="color: var(--accent);"></i></div><div><div class="text-2xl font-black num">۲۴</div><div class="text-xs" style="color: var(--muted);">کل انواع ضایعات</div></div></div></div><div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--success-soft);"><i class="fa-solid fa-layer-group" style="color: var(--success);"></i></div><div><div class="text-2xl font-black num">۶</div><div class="text-xs" style="color: var(--muted);">دسته‌بندی</div></div></div></div><div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--warning-soft);"><i class="fa-solid fa-tag" style="color: var(--warning);"></i></div><div><div class="text-2xl font-black num">۸</div><div class="text-xs" style="color: var(--muted);">قیمت‌های امروز به‌روز شد</div></div></div></div></div>
+        <div class="card p-5"><div class="flex items-center justify-between mb-5"><div><h3 class="font-bold text-lg">انواع ضایعات</h3><p class="text-sm" style="color: var(--muted);">مدیریت دسته‌بندی و قیمت‌ها</p></div><button onclick="openModal('modal-scrap')" class="btn-primary px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-plus ml-1"></i> نوع ضایعات جدید</button></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="scrap-types-grid"></div></div>
+      </section>
+      
+      <!-- ============ WEIGHINGS (ADMIN) ============ -->
+      <section id="view-weighings" class="view">
+        <div class="card p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5"><div><h3 class="font-bold text-lg">مدیریت رکوردهای باسکول</h3><p class="text-sm" style="color: var(--muted);">مشاهده و فیلتر تمامی رکوردها</p></div><div class="flex gap-2"><button class="btn-ghost px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-file-excel ml-1"></i> اکسل</button><button class="btn-ghost px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-file-pdf ml-1"></i> پی‌دی‌اف</button></div></div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4"><div class="relative md:col-span-2"><i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-sm" style="color: var(--muted);"></i><input type="text" class="input-field pr-9 text-sm" placeholder="جستجو..."></div><select class="input-field text-sm"><option>همه مشتریان</option></select><select class="input-field text-sm"><option>همه کاربران</option></select><select class="input-field text-sm"><option>همه ضایعات</option></select></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-3 px-2">سند</th><th class="font-medium py-3 px-2">تاریخ</th><th class="font-medium py-3 px-2">مشتری</th><th class="font-medium py-3 px-2">نوع</th><th class="font-medium py-3 px-2">وزن خالص</th><th class="font-medium py-3 px-2">مبلغ</th><th class="font-medium py-3 px-2">کاربر</th><th class="font-medium py-3 px-2">وضعیت</th><th class="font-medium py-3 px-2">عملیات</th></tr></thead><tbody id="admin-weighings-table"></tbody></table></div>
+        </div>
+      </section>
+      
+      <!-- ============ ACCOUNTING ============ -->
+      <section id="view-accounting" class="view">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"><div class="stat-card" style="--glow: var(--success);"><div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-arrow-down" style="color: var(--success);"></i><span class="text-sm" style="color: var(--muted);">دریافت‌های امروز</span></div><div class="text-2xl font-black num">۲۴٫۵ <span class="text-sm" style="color: var(--muted);">م ت</span></div></div><div class="stat-card" style="--glow: var(--danger);"><div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-arrow-up" style="color: var(--danger);"></i><span class="text-sm" style="color: var(--muted);">پرداخت‌های امروز</span></div><div class="text-2xl font-black num">۱۲٫۳ <span class="text-sm" style="color: var(--muted);">م ت</span></div></div><div class="stat-card" style="--glow: var(--warning);"><div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-wallet" style="color: var(--warning);"></i><span class="text-sm" style="color: var(--muted);">مجموع بدهی‌ها</span></div><div class="text-2xl font-black num">۳۴٫۷ <span class="text-sm" style="color: var(--muted);">م ت</span></div></div><div class="stat-card" style="--glow: var(--info);"><div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-hand-holding-dollar" style="color: var(--info);"></i><span class="text-sm" style="color: var(--muted);">مجموع مطالبات</span></div><div class="text-2xl font-black num">۶۸٫۲ <span class="text-sm" style="color: var(--muted);">م ت</span></div></div></div>
+        <div class="flex gap-2 mb-4 flex-wrap"><button onclick="openModal('modal-transaction')" class="btn-primary px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-plus ml-1"></i> تراکنش جدید</button></div>
+        <div class="card p-5"><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-3 px-2">شماره سند</th><th class="font-medium py-3 px-2">تاریخ</th><th class="font-medium py-3 px-2">مشتری</th><th class="font-medium py-3 px-2">شرح</th><th class="font-medium py-3 px-2">بدهکار</th><th class="font-medium py-3 px-2">بستانکار</th><th class="font-medium py-3 px-2">مانده</th></tr></thead><tbody id="accounting-table"></tbody></table></div></div>
+      </section>
+      
+      <!-- ============ REPORTS ============ -->
+      <section id="view-reports" class="view">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5"><button class="card card-hover p-4 text-right"><i class="fa-solid fa-calendar-day text-2xl mb-2" style="color: var(--accent);"></i><div class="font-bold">گزارش روزانه</div><div class="text-xs" style="color: var(--muted);">گزارش امروز</div></button><button class="card card-hover p-4 text-right"><i class="fa-solid fa-calendar-week text-2xl mb-2" style="color: var(--success);"></i><div class="font-bold">گزارش هفتگی</div><div class="text-xs" style="color: var(--muted);">۷ روز اخیر</div></button><button class="card card-hover p-4 text-right"><i class="fa-solid fa-calendar text-2xl mb-2" style="color: var(--info);"></i><div class="font-bold">گزارش ماهانه</div><div class="text-xs" style="color: var(--muted);">ماه جاری</div></button><button class="card card-hover p-4 text-right"><i class="fa-solid fa-calendar-days text-2xl mb-2" style="color: var(--warning);"></i><div class="font-bold">گزارش سالانه</div><div class="text-xs" style="color: var(--muted);">سال جاری</div></button></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"><div class="card p-5"><h3 class="font-bold mb-4">نمودار خرید روزانه</h3><div class="h-64"><canvas id="chart-report-daily"></canvas></div></div><div class="card p-5"><h3 class="font-bold mb-4">نمودار فروش ماهانه</h3><div class="h-64"><canvas id="chart-report-sales"></canvas></div></div><div class="card p-5"><h3 class="font-bold mb-4">نمودار درآمد و سود</h3><div class="h-64"><canvas id="chart-report-profit"></canvas></div></div><div class="card p-5"><h3 class="font-bold mb-4">عملکرد مشتریان (۱۰ نفر برتر)</h3><div class="h-64"><canvas id="chart-report-customers"></canvas></div></div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4"><div class="card p-5"><div class="flex items-center justify-between mb-4"><h3 class="font-bold">گزارش انواع ضایعات</h3><button class="btn-ghost px-3 py-1 rounded-lg text-xs">خروجی اکسل</button></div><table class="w-full text-sm"><thead><tr class="text-right" style="color: var(--muted); border-bottom: 1px solid var(--border);"><th class="font-medium py-2">نوع</th><th class="font-medium py-2">تعداد</th><th class="font-medium py-2">وزن کل</th><th class="font-medium py-2">مبلغ</th></tr></thead><tbody id="scrap-report-table"></tbody></table></div><div class="card p-5"><div class="flex items-center justify-between mb-4"><h3 class="font-bold">مشتریان فعال</h3><button class="btn-ghost px-3 py-1 rounded-lg text-xs">خروجی اکسل</button></div><div class="space-y-3" id="active-customers-list"></div></div></div>
+      </section>
+      
+      <!-- ============ ANALYTICS ============ -->
+      <section id="view-analytics" class="view">
+        <div class="card p-5 mb-4 industrial-pattern" style="background: linear-gradient(135deg, var(--card) 0%, rgba(245, 158, 11, 0.05) 100%);">
+          <div class="flex items-center gap-4 mb-4"><div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));"><i class="fa-solid fa-brain text-xl" style="color: #0a0c0e;"></i></div><div><h3 class="font-bold text-lg">دستیار تحلیلی مدیریت</h3><p class="text-sm" style="color: var(--muted);">پاسخ سریع به پرسش‌های تحلیلی شما</p></div></div>
+          <div class="relative"><input type="text" class="input-field pr-12 pl-24" placeholder="سوال خود را بپرسید..." id="analytics-question"><i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2" style="color: var(--accent);"></i><button onclick="askQuestion()" class="absolute left-2 top-1/2 -translate-y-1/2 btn-primary px-4 py-1.5 rounded-lg text-sm">پرسش</button></div>
+          <div class="flex flex-wrap gap-2 mt-3"><button onclick="quickAsk('امروز چند وزن‌کشی ثبت شده است؟')" class="text-xs px-3 py-1.5 rounded-full" style="background: var(--card-2); color: var(--muted); border: 1px solid var(--border);">امروز چند وزن‌کشی ثبت شده؟</button><button onclick="quickAsk('مجموع خرید امروز چقدر بوده است؟')" class="text-xs px-3 py-1.5 rounded-full" style="background: var(--card-2); color: var(--muted); border: 1px solid var(--border);">مجموع خرید امروز چقدر؟</button><button onclick="quickAsk('پرفروش‌ترین نوع ضایعات چیست؟')" class="text-xs px-3 py-1.5 rounded-full" style="background: var(--card-2); color: var(--muted); border: 1px solid var(--border);">پرفروش‌ترین ضایعات؟</button></div>
+        </div>
+        <div class="card p-5"><div class="flex items-center gap-3 mb-4"><div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft);"><i class="fa-solid fa-chart-pie" style="color: var(--accent);"></i></div><div><h3 class="font-bold">خلاصه تحلیلی امروز</h3><p class="text-xs" style="color: var(--muted);">۱۴۰۳/۰۸/۱۵ - ۱۴:۳۲</p></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="p-4 rounded-xl" style="background: var(--bg-2);"><div class="text-sm mb-1" style="color: var(--muted);">امروز چند وزن‌کشی ثبت شده است؟</div><div class="text-2xl font-black num">۴۷ وزن‌کشی</div><div class="text-xs mt-1" style="color: var(--success);">۱۲٪ افزایش نسبت به دیروز</div></div><div class="p-4 rounded-xl" style="background: var(--bg-2);"><div class="text-sm mb-1" style="color: var(--muted);">مجموع خرید امروز چقدر بوده است؟</div><div class="text-2xl font-black num">۸۲٫۴ میلیون تومان</div><div class="text-xs mt-1" style="color: var(--success);">۸٪ افزایش نسبت به میانگین هفته</div></div><div class="p-4 rounded-xl" style="background: var(--bg-2);"><div class="text-sm mb-1" style="color: var(--muted);">پرفروش‌ترین نوع ضایعات چیست؟</div><div class="text-2xl font-black">اسقلاب آهنی</div><div class="text-xs mt-1" style="color: var(--muted);">با ۱۸٬۴۰۰ کیلوگرم و سهم ۴۲٪</div></div><div class="p-4 rounded-xl" style="background: var(--bg-2);"><div class="text-sm mb-1" style="color: var(--muted);">بیشترین خرید مربوط به کدام مشتری است؟</div><div class="text-2xl font-black">شرکت فولاد البرز</div><div class="text-xs mt-1" style="color: var(--muted);">با مبلغ ۱۸٫۲ میلیون تومان</div></div></div></div>
+      </section>
+      
+      <!-- ============ SETTINGS ============ -->
+      <section id="view-settings" class="view">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="card p-5"><h3 class="font-bold text-lg mb-4">تنظیمات عمومی</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">نام مجموعه</label><input type="text" class="input-field" value="باسکول‌سان ضایعات البرز"></div><div><label class="input-label">شماره تماس</label><input type="text" class="input-field" value="۰۲۱-۱۲۳۴۵۶۷۸"></div><div><label class="input-label">واحد پول</label><select class="input-field"><option>تومان</option><option>ریال</option></select></div><div><label class="input-label">واحد وزن</label><select class="input-field"><option>کیلوگرم</option><option>تن</option></select></div></div></div>
+            <div class="card p-5"><h3 class="font-bold text-lg mb-4">تنظیمات باسکول</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">مدل باسکول</label><input type="text" class="input-field" value="DKS-۱۲۰ پلتفرمی"></div><div><label class="input-label">ظرفیت کشش (کیلوگرم)</label><input type="number" class="input-field num" value="60000"></div><div><label class="input-label">پورت اتصال</label><input type="text" class="input-field" value="COM۳"></div><div><label class="input-label">فاصله خوانش (میلی‌ثانیه)</label><input type="number" class="input-field num" value="500"></div></div></div>
+            <div class="card p-5"><h3 class="font-bold text-lg mb-4">تنظیمات چاپ و خروجی</h3><div class="space-y-3"><label class="flex items-center justify-between py-2"><div><div class="font-semibold text-sm">چاپ خودکار پس از ثبت</div><div class="text-xs" style="color: var(--muted);">پس از هر وزن‌کشی، رسید چاپ شود</div></div><div class="check-toggle on" onclick="this.classList.toggle('on')"></div></label><label class="flex items-center justify-between py-2 border-t" style="border-color: var(--border-soft);"><div><div class="font-semibold text-sm">درج لوگو در خروجی</div><div class="text-xs" style="color: var(--muted);">لوگوی مجموعه در فایل‌های خروجی</div></div><div class="check-toggle on" onclick="this.classList.toggle('on')"></div></label><label class="flex items-center justify-between py-2 border-t" style="border-color: var(--border-soft);"><div><div class="font-semibold text-sm">ارسال پیامک به مشتری</div><div class="text-xs" style="color: var(--muted);">اطلاع‌رسانی خودکار پس از ثبت وزن‌کشی</div></div><div class="check-toggle on" onclick="this.classList.toggle('on')"></div></label></div></div>
+            <div class="flex gap-3"><button onclick="showToast('تنظیمات با موفقیت ذخیره شد', 'success')" class="btn-primary px-6 py-3 rounded-xl"><i class="fa-solid fa-save ml-2"></i> ذخیره تغییرات</button><button class="btn-ghost px-6 py-3 rounded-xl">بازنشانی</button></div>
+          </div>
+          <div class="space-y-4"><div class="card p-5"><h3 class="font-bold mb-4">پشتیبان‌گیری</h3><div class="text-center py-4"><i class="fa-solid fa-database text-4xl mb-3" style="color: var(--accent);"></i><div class="text-sm mb-3" style="color: var(--muted);">آخرین پشتیبان: ۱۴۰۳/۰۸/۱۴ - ۰۳:۰۰</div><button class="btn-primary w-full py-2 rounded-lg text-sm"><i class="fa-solid fa-download ml-1"></i> ایجاد پشتیبان</button></div></div><div class="card p-5" style="border-color: rgba(239, 68, 68, 0.3);"><h3 class="font-bold mb-2" style="color: var(--danger);">منطقه خطر</h3><p class="text-xs mb-3" style="color: var(--muted);">عملیات زیر غیرقابل بازگشت است</p><button class="btn-danger-ghost w-full py-2 rounded-lg text-sm"><i class="fa-solid fa-trash ml-1"></i> پاک‌سازی داده‌های قدیمی</button></div></div>
+        </div>
+      </section>
+      
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+<div class="modal-backdrop" id="modal-new-customer"><div class="modal-content p-6"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg">ثبت مشتری جدید</h3><button onclick="closeModal('modal-new-customer')" class="text-xl" style="color: var(--muted);"><i class="fa-solid fa-xmark"></i></button></div><div class="space-y-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">نام و نام خانوادگی / شرکت</label><input type="text" class="input-field" placeholder="مثال: علی رضایی"></div><div><label class="input-label">کد ملی / شناسه</label><input type="text" class="input-field num" placeholder="۰۰۱۲۳۴۵۶۷۸"></div><div><label class="input-label">شماره تماس</label><input type="tel" class="input-field" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></div><div><label class="input-label">تلفن ثابت</label><input type="tel" class="input-field" placeholder="۰۲۱-۱۲۳۴۵۶۷۸"></div><div class="md:col-span-2"><label class="input-label">آدرس</label><textarea class="input-field" rows="2" placeholder="آدرس کامل..."></textarea></div></div><div class="flex gap-3 pt-3"><button onclick="closeModal('modal-new-customer'); showToast('مشتری جدید ثبت شد', 'success')" class="btn-primary px-5 py-2.5 rounded-xl flex-1">ثبت مشتری</button><button onclick="closeModal('modal-new-customer')" class="btn-ghost px-5 py-2.5 rounded-xl">انصراف</button></div></div></div></div>
+<div class="modal-backdrop" id="modal-user"><div class="modal-content p-6"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg">کاربر جدید</h3><button onclick="closeModal('modal-user')" class="text-xl" style="color: var(--muted);"><i class="fa-solid fa-xmark"></i></button></div><div class="space-y-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">نام و نام خانوادگی</label><input type="text" class="input-field" placeholder="نام کامل"></div><div><label class="input-label">نام کاربری</label><input type="text" class="input-field" placeholder="username"></div><div><label class="input-label">رمز عبور</label><input type="password" class="input-field" placeholder="••••••••"></div><div><label class="input-label">نقش</label><select class="input-field"><option>مدیر سیستم</option><option>اپراتور باسکول</option></select></div></div><div class="flex gap-3 pt-3"><button onclick="closeModal('modal-user'); showToast('کاربر جدید ایجاد شد', 'success')" class="btn-primary px-5 py-2.5 rounded-xl flex-1">ایجاد کاربر</button><button onclick="closeModal('modal-user')" class="btn-ghost px-5 py-2.5 rounded-xl">انصراف</button></div></div></div></div>
+<div class="modal-backdrop" id="modal-customer"><div class="modal-content p-6"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg">مشتری جدید</h3><button onclick="closeModal('modal-customer')" class="text-xl" style="color: var(--muted);"><i class="fa-solid fa-xmark"></i></button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">نام / شرکت</label><input type="text" class="input-field"></div><div><label class="input-label">کد ملی / شناسه</label><input type="text" class="input-field num"></div><div><label class="input-label">شماره تماس</label><input type="tel" class="input-field"></div><div><label class="input-label">تلفن ثابت</label><input type="tel" class="input-field"></div><div class="md:col-span-2"><label class="input-label">آدرس</label><textarea class="input-field" rows="2"></textarea></div></div><div class="flex gap-3 pt-4"><button onclick="closeModal('modal-customer'); showToast('مشتری ثبت شد', 'success')" class="btn-primary px-5 py-2.5 rounded-xl flex-1">ثبت</button><button onclick="closeModal('modal-customer')" class="btn-ghost px-5 py-2.5 rounded-xl">انصراف</button></div></div></div>
+<div class="modal-backdrop" id="modal-scrap"><div class="modal-content p-6"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg">نوع ضایعات جدید</h3><button onclick="closeModal('modal-scrap')" class="text-xl" style="color: var(--muted);"><i class="fa-solid fa-xmark"></i></button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">نام ضایعات</label><input type="text" class="input-field" placeholder="مثال: اسقلاب آهنی"></div><div><label class="input-label">دسته‌بندی</label><select class="input-field"><option>فلزات آهنی</option><option>فلزات غیرآهنی</option></select></div><div><label class="input-label">قیمت خرید (تومان/کیلو)</label><input type="number" class="input-field num"></div><div><label class="input-label">قیمت فروش (تومان/کیلو)</label><input type="number" class="input-field num"></div></div><div class="flex gap-3 pt-4"><button onclick="closeModal('modal-scrap'); showToast('نوع ضایعات افزوده شد', 'success')" class="btn-primary px-5 py-2.5 rounded-xl flex-1">افزودن</button><button onclick="closeModal('modal-scrap')" class="btn-ghost px-5 py-2.5 rounded-xl">انصراف</button></div></div></div>
+<div class="modal-backdrop" id="modal-transaction"><div class="modal-content p-6"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-lg">ثبت تراکنش مالی</h3><button onclick="closeModal('modal-transaction')" class="text-xl" style="color: var(--muted);"><i class="fa-solid fa-xmark"></i></button></div><div class="space-y-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label">مشتری</label><select class="input-field"><option>علی رضایی</option><option>شرکت فولاد البرز</option></select></div><div><label class="input-label">مبلغ (تومان)</label><input type="number" class="input-field num"></div><div><label class="input-label">تاریخ</label><input type="text" class="input-field" value="۱۴۰۳/۰۸/۱۵"></div><div><label class="input-label">روش پرداخت</label><select class="input-field"><option>نقدی</option><option>کارت بانکی</option><option>چک</option></select></div><div class="md:col-span-2"><label class="input-label">شرح</label><textarea class="input-field" rows="2" placeholder="شرح تراکنش..."></textarea></div></div><div class="flex gap-3 pt-3"><button onclick="closeModal('modal-transaction'); showToast('تراکنش ثبت شد', 'success')" class="btn-primary px-5 py-2.5 rounded-xl flex-1">ثبت تراکنش</button><button onclick="closeModal('modal-transaction')" class="btn-ghost px-5 py-2.5 rounded-xl">انصراف</button></div></div></div></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i><span id="toast-message">عملیات موفق</span></div>
+
+<script>
+// ===================== DATA & CONFIG =====================
+const navStructure = {
+  employee: [
+    { section: 'عملیات باسکول' },
+    { id: 'employee-dashboard', icon: 'fa-gauge-high', label: 'داشبورد' },
+    { id: 'weighing-form', icon: 'fa-weight-scale', label: 'ثبت وزن‌کشی' },
+    { id: 'records', icon: 'fa-list-check', label: 'سوابق وزن‌کشی' },
+    { id: 'customer-search', icon: 'fa-user-magnifying-glass', label: 'جستجوی مشتری' }
+  ],
+  admin: [
+    { section: 'مدیریت' },
+    { id: 'admin-dashboard', icon: 'fa-gauge-high', label: 'داشبورد مدیریت' },
+    { id: 'customers', icon: 'fa-users', label: 'مدیریت مشتریان' },
+    { id: 'scrap-types', icon: 'fa-recycle', label: 'انواع ضایعات' },
+    { id: 'weighings', icon: 'fa-weight-scale', label: 'رکوردهای باسکول' },
+    { section: 'مالی و گزارش' },
+    { id: 'accounting', icon: 'fa-money-check-dollar', label: 'حسابداری' },
+    { id: 'reports', icon: 'fa-chart-column', label: 'گزارش‌ها' },
+    { id: 'analytics', icon: 'fa-brain', label: 'دستیار تحلیلی' },
+    { section: 'سیستم' },
+    { id: 'users', icon: 'fa-user-shield', label: 'کاربران' },
+    { id: 'settings', icon: 'fa-gear', label: 'تنظیمات' }
+  ]
+};
+
+const pageTitles = {
+  'admin-dashboard': { title: 'داشبورد مدیریت', crumb: 'خانه / داشبورد مدیریت' },
+  'employee-dashboard': { title: 'داشبورد کارمندان', crumb: 'خانه / داشبورد' },
+  'weighing-form': { title: 'ثبت وزن‌کشی', crumb: 'باسکول / ثبت وزن‌کشی' },
+  'records': { title: 'سوابق وزن‌کشی', crumb: 'باسکول / سوابق' },
+  'customer-search': { title: 'جستجوی مشتری', crumb: 'باسکول / جستجوی مشتری' },
+  'customers': { title: 'مدیریت مشتریان', crumb: 'مدیریت / مشتریان' },
+  'scrap-types': { title: 'انواع ضایعات', crumb: 'مدیریت / ضایعات' },
+  'weighings': { title: 'رکوردهای باسکول', crumb: 'مدیریت / باسکول' },
+  'accounting': { title: 'حسابداری', crumb: 'مالی / حسابداری' },
+  'reports': { title: 'گزارش‌ها', crumb: 'مالی / گزارش‌ها' },
+  'analytics': { title: 'دستیار تحلیلی', crumb: 'مالی / تحلیل' },
+  'users': { title: 'کاربران', crumb: 'سیستم / کاربران' },
+  'settings': { title: 'تنظیمات', crumb: 'سیستم / تنظیمات' }
+};
+
+let currentRole = 'admin';
+
+// ===================== UTILITIES =====================
+function toFa(num) {
+  return String(num).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+function formatNum(n) {
+  return toFa(Number(n).toLocaleString('en-US'));
+}
+
+// ===================== AUTH & NAVIGATION =====================
+function buildNav() {
+  const menu = document.getElementById('nav-menu');
+  const items = navStructure[currentRole];
+  menu.innerHTML = items.map(item => {
+    if (item.section) return `<div class="nav-section-title">${item.section}</div>`;
+    return `<div class="nav-item" data-view="${item.id}" onclick="navigate('${item.id}')"><i class="fa-solid ${item.icon} w-5 text-center"></i><span>${item.label}</span></div>`;
+  }).join('');
+}
+
+function navigate(viewId) {
+  // Hide all main views
+  document.querySelectorAll('main section.view').forEach(v => v.classList.remove('active'));
+  
+  // Show target view
+  const target = document.getElementById('view-' + viewId);
+  if (target) {
+    target.classList.add('active');
+  }
+  
+  // Update active nav item
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.view === viewId);
+  });
+  
+  // Update header title
+  const info = pageTitles[viewId];
+  if (info) {
+    document.getElementById('page-title').innerText = info.title;
+    document.getElementById('breadcrumb').innerText = info.crumb;
+  }
+  
+  // Close sidebar on mobile
+  if (window.innerWidth < 1024) {
+    toggleSidebar(false);
+  }
+  
+  // Initialize page-specific data
+  initPageData(viewId);
+}
+
+function logout() {
+  document.getElementById('app-view').classList.remove('active');
+  document.getElementById('login-view').classList.add('active');
+  currentRole = 'admin'; // Reset to default or read from radio
+}
+
+function toggleSidebar(force) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (force === false) {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  } else {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+  }
+}
+
+function togglePassword(el) {
+  const input = el.previousElementSibling;
+  if (input.type === 'password') {
+    input.type = 'text';
+    el.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+  } else {
+    input.type = 'password';
+    el.innerHTML = '<i class="fa-solid fa-eye"></i>';
+  }
+}
+
+// ===================== MODAL & TOAST =====================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-message');
+  const icon = toast.querySelector('i');
+  
+  msgEl.innerText = msg;
+  toast.className = 'toast ' + type;
+  
+  if (type === 'success') {
+    icon.className = 'fa-solid fa-check-circle';
+    icon.style.color = 'var(--success)';
+  } else if (type === 'error') {
+    icon.className = 'fa-solid fa-times-circle';
+    icon.style.color = 'var(--danger)';
+  }
+  
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ===================== FORM LOGIC =====================
+function calculateTotals() {
+  const entry = parseFloat(document.getElementById('entry-weight').value) || 0;
+  const exit = parseFloat(document.getElementById('exit-weight').value) || 0;
+  const price = parseFloat(document.getElementById('price-per-kg').value) || 0;
+  
+  const net = Math.max(0, entry - exit);
+  const total = net * price;
+  
+  document.getElementById('net-weight').value = toFa(net);
+  document.getElementById('display-net').innerText = toFa(net);
+  document.getElementById('display-price').innerText = formatNum(price) + ' ت';
+  document.getElementById('display-entry').innerText = formatNum(entry) + ' کگ';
+  document.getElementById('display-exit').innerText = formatNum(exit) + ' کگ';
+  document.getElementById('total-amount').innerText = formatNum(total) + ' تومان';
+}
+
+// ===================== ANALYTICS =====================
+function askQuestion() {
+  const q = document.getElementById('analytics-question').value;
+  if (!q) return showToast('لطفاً یک سوال وارد کنید', 'error');
+  showToast('در حال پردازش درخواست...', 'success');
+  document.getElementById('analytics-question').value = '';
+}
+function quickAsk(q) {
+  document.getElementById('analytics-question').value = q;
+  askQuestion();
+}
+
+// ===================== CUSTOMER SEARCH =====================
+function filterCustomers(val) {
+  // Dummy filter logic
+  console.log('Searching for:', val);
+}
+
+// ===================== DATA POPULATION =====================
+function initPageData(viewId) {
+  switch(viewId) {
+    case 'admin-dashboard':
+      initAdminCharts();
+      break;
+    case 'employee-dashboard':
+      initEmployeeCharts();
+      populateEmployeeRecent();
+      break;
+    case 'weighing-form':
+      calculateTotals();
+      break;
+    case 'records':
+      populateRecords();
+      break;
+    case 'customer-search':
+      populateCustomerSearch();
+      break;
+    case 'users':
+      populateUsers();
+      break;
+    case 'customers':
+      populateCustomers();
+      break;
+    case 'scrap-types':
+      populateScrapTypes();
+      break;
+    case 'weighings':
+      populateAdminWeighings();
+      break;
+    case 'accounting':
+      populateAccounting();
+      break;
+    case 'reports':
+      initReportCharts();
+      populateReportTables();
+      break;
+  }
+}
+
+function populateEmployeeRecent() {
+  const tbody = document.getElementById('employee-recent-table');
+  if (!tbody) return;
+  const data = [
+    ['۲۴۵۳', 'علی رضایی', 'اسقلاب', '۱۲۳۴۵۶', '۴,۳۰۰', '۷۹.۵ م ت', '<span class="badge badge-success">تکمیل</span>'],
+    ['۲۴۵۲', 'شرکت فولاد', 'میلگرد', '۴۵۶۷۸۹', '۸,۱۰۰', '۱۴۵.۸ م ت', '<span class="badge badge-warning">در انتظار</span>'],
+    ['۲۴۵۱', 'حسین کریمی', 'ورق', '۷۸۹۱۲۳', '۲,۲۰۰', '۳۹.۶ م ت', '<span class="badge badge-success">تکمیل</span>']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-3 px-2 ${i === 4 || i === 5 ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('');
+}
+
+function populateRecords() {
+  const tbody = document.getElementById('records-table-body');
+  if (!tbody) return;
+  const data = [
+    ['۲۴۵۳', '۱۴۰۳/۰۸/۱۵', 'علی رضایی', 'اسقلاب', '۱۲۳۴۵۶', '۴,۳۰۰', '۷۹.۵ م ت', '<span class="badge badge-success">تکمیل</span>', '<button class="text-amber-500"><i class="fa-solid fa-pen"></i></button>'],
+    ['۲۴۵۲', '۱۴۰۳/۰۸/۱۵', 'شرکت فولاد', 'میلگرد', '۴۵۶۷۸۹', '۸,۱۰۰', '۱۴۵.۸ م ت', '<span class="badge badge-warning">در انتظار</span>', '<button class="text-amber-500"><i class="fa-solid fa-pen"></i></button>'],
+    ['۲۴۵۱', '۱۴۰۳/۰۸/۱۴', 'حسین کریمی', 'ورق', '۷۸۹۱۲۳', '۲,۲۰۰', '۳۹.۶ م ت', '<span class="badge badge-success">تکمیل</span>', '<button class="text-amber-500"><i class="fa-solid fa-pen"></i></button>'],
+    ['۲۴۵۰', '۱۴۰۳/۰۸/۱۴', 'کارگاه آهن‌آرا', 'چدن', '۳۲۱۶۵۴', '۵,۶۰۰', '۹۸.۴ م ت', '<span class="badge badge-success">تکمیل</span>', '<button class="text-amber-500"><i class="fa-solid fa-pen"></i></button>']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-3 px-2 ${i === 5 || i === 6 ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('');
+}
+
+function populateCustomerSearch() {
+  const list = document.getElementById('customer-list');
+  if (!list) return;
+  const data = [
+    { code: '۱۲۳۴', name: 'علی رضایی', phone: '۰۹۱۲۳۴۵۶۷۸۹', balance: '۲.۵ م ت', status: 'بستانکار' },
+    { code: '۱۲۳۵', name: 'شرکت فولاد البرز', phone: '۰۲۱-۱۲۳۴۵۶۷۸', balance: '۸.۴ م ت', status: 'بدهکار' },
+    { code: '۱۲۳۶', name: 'حسین کریمی', phone: '۰۹۳۵۱۲۳۴۵۶۷', balance: '۰', status: 'تسویه' }
+  ];
+  list.innerHTML = data.map(c => `
+    <div class="card p-4 flex items-center gap-4 card-hover">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg" style="background: var(--accent-soft); color: var(--accent);">${c.name.charAt(0)}</div>
+      <div class="flex-1">
+        <div class="flex items-center gap-2">
+          <h4 class="font-bold">${c.name}</h4>
+          <span class="badge ${c.status === 'بدهکار' ? 'badge-danger' : c.status === 'بستانکار' ? 'badge-success' : 'badge-neutral'}">${c.status}</span>
+        </div>
+        <div class="text-sm mt-1" style="color: var(--muted);"><i class="fa-solid fa-phone ml-1 text-xs"></i> ${c.phone} <span class="mx-2">|</span> کد: ${c.code}</div>
+      </div>
+      <div class="text-left">
+        <div class="text-xs" style="color: var(--muted);">مانده حساب</div>
+        <div class="font-bold num ${c.status === 'بدهکار' ? 'text-red-400' : 'text-green-400'}">${c.balance}</div>
+      </div>
+      <button class="btn-ghost px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-eye ml-1"></i> مشاهده</button>
+    </div>
+  `).join('');
+}
+
+function populateUsers() {
+  const tbody = document.getElementById('users-table-body');
+  if (!tbody) return;
+  const data = [
+    ['رضا محمدی', 'admin', 'مدیر سیستم', '۱۴۰۳/۰۸/۱۵ ۱۴:۳۲', '<span class="badge badge-success">فعال</span>'],
+    ['زهرا احمدی', 'z.ahmadi', 'اپراتور', '۱۴۰۳/۰۸/۱۵ ۱۰:۱۵', '<span class="badge badge-success">فعال</span>'],
+    ['محمد کاظمی', 'm.kazemi', 'اپراتور', '۱۴۰۳/۰۸/۱۴ ۱۶:۲۰', '<span class="badge badge-warning">غیرفعال</span>']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);"><td class="py-3 px-2"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs">${r[0].charAt(0)}</div>${r[0]}</div></td><td class="py-3 px-2">${r[1]}</td><td class="py-3 px-2">${r[2]}</td><td class="py-3 px-2">${r[3]}</td><td class="py-3 px-2">${r[4]}</td><td class="py-3 px-2"><button class="text-amber-500 ml-2"><i class="fa-solid fa-pen"></i></button><button class="text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+}
+
+function populateCustomers() {
+  const tbody = document.getElementById('customers-table-body');
+  if (!tbody) return;
+  const data = [
+    ['۱۲۳۴', 'علی رضایی', '۰۹۱۲۳۴۵۶۷۸۹', '۱۲', '۲.۵ م ت', '<span class="badge badge-success">بستانکار</span>'],
+    ['۱۲۳۵', 'شرکت فولاد البرز', '۰۲۱-۱۲۳۴۵۶۷۸', '۳۴', '۸.۴ م ت', '<span class="badge badge-danger">بدهکار</span>'],
+    ['۱۲۳۶', 'حسین کریمی', '۰۹۳۵۱۲۳۴۵۶۷', '۵', '۰', '<span class="badge badge-neutral">تسویه</span>']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-3 px-2 ${i === 3 || i === 4 ? 'num' : ''}">${c}</td>`).join('')}<td class="py-3 px-2"><button class="text-amber-500 ml-2"><i class="fa-solid fa-pen"></i></button><button class="text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+}
+
+function populateScrapTypes() {
+  const grid = document.getElementById('scrap-types-grid');
+  if (!grid) return;
+  const data = [
+    { name: 'اسقلاب آهنی', cat: 'فلزات آهنی', buy: '۱۸,۵۰۰', sell: '۲۱,۰۰۰' },
+    { name: 'میلگرد ضایعاتی', cat: 'فلزات آهنی', buy: '۱۶,۰۰۰', sell: '۱۹,۰۰۰' },
+    { name: 'ورق رنگی', cat: 'فلزات آهنی', buy: '۱۴,۰۰۰', sell: '۱۷,۰۰۰' },
+    { name: 'مس ضایعاتی', cat: 'فلزات غیرآهنی', buy: '۱۲۰,۰۰۰', sell: '۱۳۵,۰۰۰' },
+    { name: 'آلومینیوم', cat: 'فلزات غیرآهنی', buy: '۴۵,۰۰۰', sell: '۵۲,۰۰۰' },
+    { name: 'مقالوی باطله', cat: 'کاغذ و مقوا', buy: '۸,۵۰۰', sell: '۱۱,۰۰۰' }
+  ];
+  grid.innerHTML = data.map(s => `
+    <div class="card p-4 card-hover">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft);"><i class="fa-solid fa-recycle" style="color: var(--accent);"></i></div>
+        <span class="badge badge-neutral">${s.cat}</span>
+      </div>
+      <h4 class="font-bold mb-3">${s.name}</h4>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <div><div class="text-xs" style="color: var(--muted);">خرید</div><div class="font-bold num">${s.buy} ت</div></div>
+        <div><div class="text-xs" style="color: var(--muted);">فروش</div><div class="font-bold num" style="color: var(--success);">${s.sell} ت</div></div>
+      </div>
+      <div class="flex gap-2 mt-4 pt-3 border-t" style="border-color: var(--border-soft);">
+        <button class="btn-ghost flex-1 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen ml-1"></i> ویرایش</button>
+        <button class="btn-danger-ghost py-1.5 px-3 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function populateAdminWeighings() {
+  const tbody = document.getElementById('admin-weighings-table');
+  if (!tbody) return;
+  const data = [
+    ['۲۴۵۳', '۱۴۰۳/۰۸/۱۵', 'علی رضایی', 'اسقلاب', '۴,۳۰۰', '۷۹.۵ م ت', 'ز. احمدی', '<span class="badge badge-success">تکمیل</span>'],
+    ['۲۴۵۲', '۱۴۰۳/۰۸/۱۵', 'شرکت فولاد', 'میلگرد', '۸,۱۰۰', '۱۴۵.۸ م ت', 'ز. احمدی', '<span class="badge badge-warning">در انتظار</span>'],
+    ['۲۴۵۱', '۱۴۰۳/۰۸/۱۴', 'حسین کریمی', 'ورق', '۲,۲۰۰', '۳۹.۶ م ت', 'م. کاظمی', '<span class="badge badge-success">تکمیل</span>']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-3 px-2 ${i === 4 || i === 5 ? 'num' : ''}">${c}</td>`).join('')}<td class="py-3 px-2"><button class="text-amber-500 ml-2"><i class="fa-solid fa-pen"></i></button><button class="text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+}
+
+function populateAccounting() {
+  const tbody = document.getElementById('accounting-table');
+  if (!tbody) return;
+  const data = [
+    ['۱۰۴۵', '۱۴۰۳/۰۸/۱۵', 'شرکت فولاد', 'دریافت وجه نقد', '-', '۱۲,۰۰۰,۰۰۰', '۱۲,۰۰۰,۰۰۰'],
+    ['۱۰۴۴', '۱۴۰۳/۰۸/۱۵', 'علی رضایی', 'پرداخت صورتحساب', '۵,۰۰۰,۰۰۰', '-', '۷,۰۰۰,۰۰۰'],
+    ['۱۰۴۳', '۱۴۰۳/۰۸/۱۴', 'حسین کریمی', 'دریافت چک', '-', '۸,۰۰۰,۰۰۰', '۱۵,۰۰۰,۰۰۰']
+  ];
+  tbody.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-3 px-2 ${i >= 5 ? 'num' : ''} ${i === 5 && c !== '-' ? 'text-red-400' : ''} ${i === 6 && c !== '-' ? 'text-green-400' : ''}">${c}</td>`).join('')}</tr>`).join('');
+}
+
+function populateReportTables() {
+  const scrapTable = document.getElementById('scrap-report-table');
+  if (scrapTable) {
+    const data = [
+      ['اسقلاب آهنی', '۱۲۴', '۴۵,۲۰۰', '۸۳۶.۲ م ت'],
+      ['میلگرد', '۸۵', '۲۸,۴۰۰', '۴۵۴.۴ م ت'],
+      ['ورق', '۴۲', '۱۲,۶۰۰', '۱۷۶.۴ م ت'],
+      ['مس', '۱۵', '۳,۲۰۰', '۳۸۴.۰ م ت']
+    ];
+    scrapTable.innerHTML = data.map(r => `<tr class="table-row border-b" style="border-color: var(--border-soft);">${r.map((c, i) => `<td class="py-2 px-2 ${i > 0 ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('');
+  }
+  
+  const custList = document.getElementById('active-customers-list');
+  if (custList) {
+    const data = [
+      { name: 'شرکت فولاد البرز', count: 34, total: '۳۲۸.۴ م ت' },
+      { name: 'علی رضایی', count: 28, total: '۲۱۰.۵ م ت' },
+      { name: 'کارگاه آهن‌آرا', count: 19, total: '۱۷۵.۲ م ت' }
+    ];
+    custList.innerHTML = data.map((c, i) => `
+      <div class="flex items-center gap-3 py-2">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm" style="background: var(--accent-soft); color: var(--accent);">${i+1}</div>
+        <div class="flex-1">
+          <div class="font-semibold text-sm">${c.name}</div>
+          <div class="text-xs" style="color: var(--muted);">${c.count} وزن‌کشی</div>
+        </div>
+        <div class="text-left">
+          <div class="font-bold num">${c.total}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ===================== CHARTS =====================
+let chartInstances = {};
+
+function initAdminCharts() {
+  const ctx1 = document.getElementById('chart-daily-performance');
+  if (ctx1) {
+    if (chartInstances.daily) chartInstances.daily.destroy();
+    chartInstances.daily = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'],
+        datasets: [
+          { label: 'وزن‌کشی', data: [35, 42, 38, 45, 41, 47, 20], borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.1)', fill: true, tension: 0.4 },
+          { label: 'مبلغ (میلیون ت)', data: [62, 75, 68, 80, 72, 82, 35], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b929b' } } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+  
+  const ctx2 = document.getElementById('chart-scrap-mix');
+  if (ctx2) {
+    if (chartInstances.mix) chartInstances.mix.destroy();
+    chartInstances.mix = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['اسقلاب', 'میلگرد', 'ورق', 'مس', 'سایر'],
+        datasets: [{ data: [45, 25, 15, 10, 5], backgroundColor: ['#f59e0b', '#fb923c', '#eab308', '#10b981', '#6b7280'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#8b929b' } } } }
+    });
+  }
+  
+  const ctx3 = document.getElementById('chart-monthly-performance');
+  if (ctx3) {
+    if (chartInstances.monthly) chartInstances.monthly.destroy();
+    chartInstances.monthly = new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور'],
+        datasets: [
+          { label: 'خرید', data: [1200, 1350, 1100, 1450, 1600, 1248], backgroundColor: '#f59e0b', borderRadius: 6 },
+          { label: 'فروش', data: [1400, 1500, 1300, 1650, 1800, 1450], backgroundColor: '#10b981', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b929b' } } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+}
+
+function initEmployeeCharts() {
+  const ctx = document.getElementById('chart-employee-weekly');
+  if (ctx) {
+    if (chartInstances.empWeekly) chartInstances.empWeekly.destroy();
+    chartInstances.empWeekly = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
+        datasets: [{ label: 'وزن‌کشی', data: [18, 22, 15, 25, 19, 23, 0], backgroundColor: '#f59e0b', borderRadius: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { display: false } } } }
+    });
+  }
+}
+
+function initReportCharts() {
+  const ctx1 = document.getElementById('chart-report-daily');
+  if (ctx1) {
+    if (chartInstances.rDaily) chartInstances.rDaily.destroy();
+    chartInstances.rDaily = new Chart(ctx1, {
+      type: 'line',
+      data: { labels: ['۱', '۵', '۱۰', '۱۵', '۲۰', '۲۵', '۳۰'], datasets: [{ label: 'خرید', data: [45, 52, 48, 61, 55, 67, 72], borderColor: '#f59e0b', fill: true, backgroundColor: 'rgba(245, 158, 11, 0.1)' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+  const ctx2 = document.getElementById('chart-report-sales');
+  if (ctx2) {
+    if (chartInstances.rSales) chartInstances.rSales.destroy();
+    chartInstances.rSales = new Chart(ctx2, {
+      type: 'bar',
+      data: { labels: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور'], datasets: [{ label: 'فروش', data: [1400, 1500, 1300, 1650, 1800, 1450], backgroundColor: '#10b981', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+  const ctx3 = document.getElementById('chart-report-profit');
+  if (ctx3) {
+    if (chartInstances.rProfit) chartInstances.rProfit.destroy();
+    chartInstances.rProfit = new Chart(ctx3, {
+      type: 'line',
+      data: { labels: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور'], datasets: [{ label: 'درآمد', data: [1400, 1500, 1300, 1650, 1800, 1450], borderColor: '#06b6d4', fill: false }, { label: 'سود', data: [200, 250, 180, 300, 320, 180], borderColor: '#f59e0b', fill: false }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b929b' } } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+  const ctx4 = document.getElementById('chart-report-customers');
+  if (ctx4) {
+    if (chartInstances.rCust) chartInstances.rCust.destroy();
+    chartInstances.rCust = new Chart(ctx4, {
+      type: 'bar',
+      data: { labels: ['فولاد', 'رضایی', 'آهن‌آرا', 'کریمی', 'سایر'], datasets: [{ label: 'مبلغ', data: [328, 210, 175, 120, 340], backgroundColor: '#f59e0b', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b929b' }, grid: { display: false } }, x: { ticks: { color: '#8b929b' }, grid: { color: '#2a2f36' } } } }
+    });
+  }
+}
+
+// ===================== INIT =====================
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  currentRole = document.querySelector('input[name="role"]:checked').value;
+  
+  document.getElementById('login-view').classList.remove('active');
+  document.getElementById('app-view').classList.add('active');
+  
+  buildNav();
+  
+  if (currentRole === 'admin') {
+    document.getElementById('current-user-name').innerText = 'رضا محمدی';
+    document.getElementById('current-user-role').innerText = 'مدیر سیستم';
+    document.getElementById('user-avatar').innerText = 'ر.م';
+    navigate('admin-dashboard');
+  } else {
+    document.getElementById('current-user-name').innerText = 'زهرا احمدی';
+    document.getElementById('current-user-role').innerText = 'اپراتور باسکول';
+    document.getElementById('user-avatar').innerText = 'ز.ا';
+    navigate('employee-dashboard');
+  }
+  
+  showToast('با موفقیت وارد شدید', 'success');
+});
+</script>
+</body>
+</html>
+```
